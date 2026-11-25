@@ -1,0 +1,21 @@
+# AI tooling and local state: never published with a talk
+.claude/
+.pi/
+CLAUDE.md
+AGENTS.md
+
+# deck build output and dependencies
+node_modules/
+dist/
+slides/export/
+
+# secrets and editor/OS noise
+.env
+.env.*
+*.swp
+*~
+.DS_Store
+
+# demo binaries are built by `make`; uncomment to keep them out of the repo
+# 01-*/trace-whoami
+# *.o
