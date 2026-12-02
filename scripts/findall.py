@@ -40,7 +40,9 @@ def _get_mappings():
     """Enumerate readable mappings without assuming /proc.
 
     1. `info proc mappings` (live Linux process, or a core's NT_FILE notes)
-    2. `info files` region table (cores, remote stubs)
+    2. `monitor info mem` (QEMU gdbstub; system-mode prints perms, so keep
+       only readable ones)
+    3. `info files` region table (cores, remote stubs)
     """
     maps = []
 
@@ -50,6 +52,29 @@ def _get_mappings():
             m = re.match(r"\s*(0x[0-9a-fA-F]+)\s+(0x[0-9a-fA-F]+)\s", line)
             if m:
                 maps.append((int(m.group(1), 16), int(m.group(2), 16)))
+        if maps:
+            return _merge(maps)
+    except gdb.error:
+        pass
+
+    # QEMU's "monitor info mem" prints hex lines with no 0x prefixes:
+    #   start-end size perms    (system mode, e.g. ur-)
+    #   start-end size prot     (user mode, prot field may be absent)
+    # Only keep regions the perms field marks readable; if there is no
+    # perms/prot field, keep the region.
+    try:
+        out = gdb.execute("monitor info mem", to_string=True)
+        for line in out.splitlines():
+            m = re.match(r"^([0-9a-fA-F]+)-([0-9a-fA-F]+)\s+(\S+)(\s+(.*))?$",
+                         line.strip())
+            if not m:
+                continue
+            s, e = int(m.group(1), 16), int(m.group(2), 16)
+            perms = m.group(5) or ""
+            if perms and "r" not in perms.split()[0]:
+                continue
+            if e > s:
+                maps.append((s, e))
         if maps:
             return _merge(maps)
     except gdb.error:
