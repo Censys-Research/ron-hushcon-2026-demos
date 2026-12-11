@@ -50,7 +50,7 @@ A fresh build will have different addresses and offsets, depending on your compi
 
 ## Slides
 
-A PDF of the slides will be added here.
+[hushcon-2026-dont-fear-the-debugger.pdf](hushcon-2026-dont-fear-the-debugger.pdf) - the slides from the talk. Each slide is shown in its final state, with all of its animation steps revealed.
 
 ## Related projects
 
